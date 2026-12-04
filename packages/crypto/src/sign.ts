@@ -10,8 +10,29 @@ import type { SignLexKeyPair } from "./keys";
 import { publicKeyFromHex, privateKeyFromHex } from "./keys";
 
 /**
+ * Deterministic JSON serialization with sorted keys.
+ * Ensures canonical form is identical regardless of property insertion order.
+ */
+function stableStringify(value: unknown): string {
+  if (value === null || value === undefined) return "null";
+  if (typeof value === "string") return JSON.stringify(value);
+  if (typeof value === "number" || typeof value === "boolean") return String(value);
+  if (Array.isArray(value)) {
+    return "[" + value.map(stableStringify).join(",") + "]";
+  }
+  if (typeof value === "object") {
+    const keys = Object.keys(value as Record<string, unknown>).sort();
+    const pairs = keys.map(
+      (k) => JSON.stringify(k) + ":" + stableStringify((value as Record<string, unknown>)[k]),
+    );
+    return "{" + pairs.join(",") + "}";
+  }
+  return JSON.stringify(value);
+}
+
+/**
  * Canonicalize a SignatureRecord for signing.
- * Produces a deterministic JSON string of the fields that matter.
+ * Produces a deterministic string with sorted keys at every level.
  */
 export function canonicalize(record: SignatureRecord): string {
   const canonical = {
@@ -25,7 +46,7 @@ export function canonicalize(record: SignatureRecord): string {
     previousId: record.previousId ?? null,
     previousHash: record.previousHash ?? null,
   };
-  return JSON.stringify(canonical);
+  return stableStringify(canonical);
 }
 
 /**

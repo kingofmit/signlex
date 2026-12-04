@@ -2,7 +2,7 @@
  * Hook for signing documents within a SignLex context.
  */
 
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import type { SignatureRecord, SignOptions, SignerIdentity, VerificationClaim } from "@signlex/core";
 import { useSignLex } from "./useSignLex";
 
@@ -28,19 +28,27 @@ export interface UseSignResult {
 
 /**
  * Hook that signs a document and appends it to the audit log.
+ *
+ * Uses a ref to track the latest options, so the returned `sign` callback
+ * is stable across re-renders and always reads the current values.
  */
 export function useSign(options: UseSignOptions): UseSignResult {
   const { log, keyPair } = useSignLex();
   const [record, setRecord] = useState<SignatureRecord | null>(null);
   const [error, setError] = useState<Error | null>(null);
 
+  // Keep a ref to always read the latest options without re-creating the callback
+  const optionsRef = useRef(options);
+  optionsRef.current = options;
+
   const sign = useCallback(() => {
     try {
+      const opts = optionsRef.current;
       const signOptions: SignOptions = {
-        document: options.document,
-        documentLabel: options.documentLabel,
-        signer: options.signer,
-        verifications: options.verifications,
+        document: opts.document,
+        documentLabel: opts.documentLabel,
+        signer: opts.signer,
+        verifications: opts.verifications,
       };
       const result = log.sign(signOptions, keyPair);
       setRecord(result);
@@ -51,7 +59,7 @@ export function useSign(options: UseSignOptions): UseSignResult {
       setError(err);
       throw err;
     }
-  }, [log, keyPair, options.document, options.documentLabel, options.signer, options.verifications]);
+  }, [log, keyPair]);
 
   return { sign, record, error };
 }

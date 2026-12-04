@@ -2,6 +2,7 @@
  * Signature record creation — the core of the Signature Principle.
  */
 
+import { randomUUID } from "node:crypto";
 import type {
   SignatureRecord,
   SignOptions,
@@ -16,14 +17,9 @@ const DEFAULT_CONFIG: Required<SignLexConfig> = {
   requireVerifications: true,
 };
 
-let idCounter = 0;
-
-/** Generate a unique ID for a signature record. */
+/** Generate a cryptographically unique ID for a signature record. */
 function generateId(): string {
-  const timestamp = Date.now().toString(36);
-  const random = Math.random().toString(36).slice(2, 8);
-  const counter = (idCounter++).toString(36);
-  return `sig_${timestamp}_${random}_${counter}`;
+  return `sig_${randomUUID()}`;
 }
 
 /** Resolve config with defaults. */

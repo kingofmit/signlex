@@ -2,7 +2,14 @@
  * Ed25519 key management.
  */
 
-import { generateKeyPairSync, createPublicKey } from "node:crypto";
+import {
+  generateKeyPairSync,
+  createPublicKey,
+  createPrivateKey,
+  type KeyObject,
+} from "node:crypto";
+
+const HEX_64 = /^[0-9a-f]{64}$/;
 
 /** A keypair for signing SignLex records. */
 export interface SignLexKeyPair {
@@ -30,9 +37,21 @@ export function generateKeyPair(): SignLexKeyPair {
 }
 
 /**
+ * Validate that a string is a 64-character lowercase hex string (32 bytes).
+ */
+function assertHex64(hex: string, label: string): void {
+  if (!HEX_64.test(hex)) {
+    throw new Error(
+      `Invalid ${label}: expected 64 hex characters (32 bytes), got ${hex.length} chars`,
+    );
+  }
+}
+
+/**
  * Reconstruct a Node.js KeyObject from a hex-encoded raw Ed25519 public key.
  */
-export function publicKeyFromHex(hex: string) {
+export function publicKeyFromHex(hex: string): KeyObject {
+  assertHex64(hex, "public key");
   const raw = Buffer.from(hex, "hex");
   // Build SPKI DER for Ed25519: 12-byte prefix + 32-byte key
   const spkiPrefix = Buffer.from("302a300506032b6570032100", "hex");
@@ -43,8 +62,8 @@ export function publicKeyFromHex(hex: string) {
 /**
  * Reconstruct a Node.js KeyObject from a hex-encoded raw Ed25519 private key.
  */
-export function privateKeyFromHex(hex: string) {
-  const { createPrivateKey } = require("node:crypto");
+export function privateKeyFromHex(hex: string): KeyObject {
+  assertHex64(hex, "private key");
   const raw = Buffer.from(hex, "hex");
   // Build PKCS8 DER for Ed25519: 16-byte prefix + 34-byte wrapped key
   const pkcs8Prefix = Buffer.from(

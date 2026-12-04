@@ -49,7 +49,7 @@ describe("createSignatureRecord", () => {
       DOC_HASH,
     );
 
-    expect(record.id).toMatch(/^sig_/);
+    expect(record.id).toMatch(/^sig_[0-9a-f-]{36}$/);
     expect(record.version).toBe("1.0");
     expect(record.documentHash).toEqual(DOC_HASH);
     expect(record.documentLabel).toBe("Motion to Dismiss");

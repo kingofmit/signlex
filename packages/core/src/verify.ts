@@ -70,8 +70,11 @@ export function verifyRecord(
   );
 
   // Check: timestamp is valid ISO 8601
+  // Strict: must match YYYY-MM-DDTHH:mm:ss format with optional ms and timezone
+  const ISO_8601 =
+    /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/;
   let validTimestamp = false;
-  if (record.timestamp) {
+  if (record.timestamp && ISO_8601.test(record.timestamp)) {
     const parsed = Date.parse(record.timestamp);
     validTimestamp = !isNaN(parsed);
   }

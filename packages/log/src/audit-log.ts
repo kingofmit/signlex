@@ -63,8 +63,11 @@ export class AuditLog {
   }
 
   /**
-   * Verify a record by ID — checks both structural validity and
-   * cryptographic signature.
+   * Verify a record by ID — checks structural validity and, when the
+   * record carries a cryptographic signature, verifies it.
+   *
+   * Respects `requireCryptoSignature` from config: when false (default),
+   * an unsigned record can still pass structural verification.
    */
   verify(id: string): VerificationResult & { cryptoValid: boolean } {
     const record = this.store.get(id);
@@ -79,19 +82,28 @@ export class AuditLog {
     }
 
     const structural = verifyRecord(record, this.config);
-    const cryptoValid = verifySignature(record);
+    const hasCryptoFields = !!record.signature && !!record.publicKey;
+    const cryptoValid = hasCryptoFields ? verifySignature(record) : false;
+    const cryptoRequired = this.config.requireCryptoSignature ?? false;
+
+    // Crypto check passes if: signature verifies, OR crypto is not required and not present
+    const cryptoPassed = cryptoValid || (!cryptoRequired && !hasCryptoFields);
 
     return {
-      valid: structural.valid && cryptoValid,
+      valid: structural.valid && cryptoPassed,
       cryptoValid,
       checks: [
         ...structural.checks,
         {
           name: "crypto-signature",
-          passed: cryptoValid,
+          passed: cryptoPassed,
           message: cryptoValid
             ? "Cryptographic signature is valid"
-            : "Cryptographic signature verification failed",
+            : hasCryptoFields
+              ? "Cryptographic signature verification failed"
+              : cryptoRequired
+                ? "Missing cryptographic signature (required by config)"
+                : "No cryptographic signature (not required)",
         },
       ],
     };

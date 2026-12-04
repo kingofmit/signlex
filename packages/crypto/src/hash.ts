@@ -2,7 +2,7 @@
  * Document hashing — SHA-256 by default.
  */
 
-import { createHash } from "node:crypto";
+import { createHash, timingSafeEqual } from "node:crypto";
 import type { DocumentHash } from "@signlex/core";
 
 /**
@@ -25,11 +25,15 @@ export function hashDocument(
 
 /**
  * Verify that content matches an expected document hash.
+ * Uses constant-time comparison to prevent timing attacks.
  */
 export function verifyDocumentHash(
   content: string | Uint8Array,
   expected: DocumentHash,
 ): boolean {
   const actual = hashDocument(content, expected.algorithm);
-  return actual.value === expected.value;
+  const a = Buffer.from(actual.value, "hex");
+  const b = Buffer.from(expected.value, "hex");
+  if (a.length !== b.length) return false;
+  return timingSafeEqual(a, b);
 }

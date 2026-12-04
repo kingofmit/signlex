@@ -3,6 +3,8 @@ import {
   hashDocument,
   verifyDocumentHash,
   generateKeyPair,
+  publicKeyFromHex,
+  privateKeyFromHex,
   signRecord,
   verifySignature,
   canonicalize,
@@ -86,6 +88,17 @@ describe("generateKeyPair", () => {
     const b = generateKeyPair();
     expect(a.publicKey).not.toBe(b.publicKey);
     expect(a.privateKey).not.toBe(b.privateKey);
+  });
+});
+
+describe("key validation", () => {
+  it("rejects invalid hex for publicKeyFromHex", () => {
+    expect(() => publicKeyFromHex("not-hex")).toThrow("Invalid public key");
+    expect(() => publicKeyFromHex("abcd")).toThrow("expected 64 hex characters");
+  });
+
+  it("rejects invalid hex for privateKeyFromHex", () => {
+    expect(() => privateKeyFromHex("xyz")).toThrow("Invalid private key");
   });
 });
 

@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { AuditLog, MemoryStore, queryLog } from "../src/index";
-import { generateKeyPair } from "@signlex/crypto";
+import { generateKeyPair, hashDocument } from "@signlex/crypto";
+import { createSignatureRecord } from "@signlex/core";
 import type { SignOptions, SignerIdentity, VerificationClaim } from "@signlex/core";
 
 const JUDGE: SignerIdentity = {
@@ -83,6 +84,28 @@ describe("MemoryStore", () => {
     expect(all[4].id).toBe("sig_4");
   });
 
+  it("deep freezes stored records", () => {
+    const store = new MemoryStore();
+    const record = {
+      id: "sig_freeze",
+      version: "1.0",
+      documentHash: { algorithm: "sha256", value: "abc" },
+      signer: { ...JUDGE },
+      timestamp: new Date().toISOString(),
+      verifications: [{ ...VERIFICATION }],
+    };
+    store.append(record);
+
+    const retrieved = store.get("sig_freeze")!;
+    // Top-level frozen
+    expect(Object.isFrozen(retrieved)).toBe(true);
+    // Nested objects frozen
+    expect(Object.isFrozen(retrieved.signer)).toBe(true);
+    expect(Object.isFrozen(retrieved.documentHash)).toBe(true);
+    expect(Object.isFrozen(retrieved.verifications)).toBe(true);
+    expect(Object.isFrozen(retrieved.verifications[0])).toBe(true);
+  });
+
   it("latest() returns the most recent record", () => {
     const store = new MemoryStore();
     expect(store.latest()).toBeUndefined();
@@ -143,6 +166,36 @@ describe("AuditLog", () => {
     expect(result.valid).toBe(false);
   });
 
+  it("verify passes for unsigned record when crypto not required", () => {
+    const store = new MemoryStore();
+    const docHash = hashDocument("test doc");
+    const record = createSignatureRecord(
+      { document: "test doc", signer: JUDGE, verifications: [VERIFICATION] },
+      docHash,
+    );
+    store.append(record);
+
+    // No crypto required (default) — unsigned record should pass structural checks
+    const log = new AuditLog({ store, config: { requireCryptoSignature: false } });
+    const result = log.verify(record.id);
+    expect(result.valid).toBe(true);
+    expect(result.cryptoValid).toBe(false); // no signature present
+  });
+
+  it("verify fails for unsigned record when crypto is required", () => {
+    const store = new MemoryStore();
+    const docHash = hashDocument("test doc");
+    const record = createSignatureRecord(
+      { document: "test doc", signer: JUDGE, verifications: [VERIFICATION] },
+      docHash,
+    );
+    store.append(record);
+
+    const log = new AuditLog({ store, config: { requireCryptoSignature: true } });
+    const result = log.verify(record.id);
+    expect(result.valid).toBe(false);
+  });
+
   it("retrieves records by ID", () => {
     const kp = generateKeyPair();
     const log = new AuditLog();
@@ -190,6 +243,18 @@ describe("queryLog", () => {
     expect(page1).toHaveLength(3);
     expect(page2).toHaveLength(3);
     expect(page1[0].id).not.toBe(page2[0].id);
+  });
+
+  it("filters by document hash", () => {
+    const kp = generateKeyPair();
+    const log = new AuditLog();
+
+    const r1 = log.sign(makeOptions("document alpha"), kp);
+    log.sign(makeOptions("document beta"), kp);
+
+    const results = log.query({ documentHash: r1.documentHash.value });
+    expect(results).toHaveLength(1);
+    expect(results[0].id).toBe(r1.id);
   });
 
   it("filters by time range", () => {

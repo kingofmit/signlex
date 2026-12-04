@@ -2,7 +2,7 @@
  * A ready-made button component for sign-off workflows.
  */
 
-import { useCallback, useState } from "react";
+import { useCallback, useState, useEffect } from "react";
 import type { SignatureRecord, SignerIdentity, VerificationClaim } from "@signlex/core";
 import { useSignLex } from "../hooks/useSignLex";
 
@@ -25,6 +25,11 @@ export interface SignOffButtonProps {
   disabled?: boolean;
   /** Additional className for styling. */
   className?: string;
+  /**
+   * When true, resets the signed state so the button can be used again.
+   * Useful for multi-document workflows where the document content changes.
+   */
+  resetOnDocumentChange?: boolean;
 }
 
 /**
@@ -41,9 +46,17 @@ export function SignOffButton({
   label = "Sign Off",
   disabled = false,
   className,
+  resetOnDocumentChange = false,
 }: SignOffButtonProps) {
   const { log, keyPair } = useSignLex();
   const [signed, setSigned] = useState(false);
+
+  // Reset signed state when document changes (if opted in)
+  useEffect(() => {
+    if (resetOnDocumentChange) {
+      setSigned(false);
+    }
+  }, [document, resetOnDocumentChange]);
 
   const handleClick = useCallback(() => {
     try {

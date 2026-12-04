@@ -1,8 +1,13 @@
 /**
  * SignLex React provider and context hook.
+ *
+ * SECURITY NOTE: The keypair (including the private key) is stored in React
+ * context and accessible to any component in the provider's subtree. In
+ * production, consider wrapping key operations in a secure service layer
+ * rather than passing raw private keys through the component tree.
  */
 
-import { createContext, useContext, useMemo } from "react";
+import { createContext, useContext, useRef, useMemo } from "react";
 import type { ReactNode } from "react";
 import type { SignLexConfig } from "@signlex/core";
 import type { SignLexKeyPair } from "@signlex/crypto";
@@ -32,6 +37,9 @@ const SignLexContext = createContext<SignLexContextValue | null>(null);
 
 /**
  * Provider that initializes SignLex and makes it available to child components.
+ *
+ * The AuditLog instance is stable across re-renders — it is only recreated
+ * when the keypair's public key changes (indicating a truly different identity).
  */
 export function SignLexProvider({
   keyPair,
@@ -39,13 +47,22 @@ export function SignLexProvider({
   logOptions,
   children,
 }: SignLexProviderProps) {
+  // Stabilize: only recreate the AuditLog when the keypair identity changes
+  const logRef = useRef<AuditLog | null>(null);
+  const keyRef = useRef<string>(keyPair.publicKey);
+
+  if (!logRef.current || keyRef.current !== keyPair.publicKey) {
+    logRef.current = new AuditLog({ ...logOptions, config });
+    keyRef.current = keyPair.publicKey;
+  }
+
   const value = useMemo<SignLexContextValue>(
     () => ({
-      log: new AuditLog({ ...logOptions, config }),
+      log: logRef.current!,
       keyPair,
       config,
     }),
-    [keyPair, config, logOptions],
+    [keyPair.publicKey, keyPair.privateKey, config],
   );
 
   return (
