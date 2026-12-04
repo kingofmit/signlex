@@ -1,0 +1,28 @@
+{
+  "name": "signlex",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The Signature Principle as open-source code",
+  "author": "Ahmed Allem <allem.ahmed@gmail.com>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kingofmit/signlex.git"
+  },
+  "homepage": "https://naturalisticjurisprudence.com/projects/signlex",
+  "scripts": {
+    "build": "turbo build",
+    "dev": "turbo dev",
+    "test": "vitest run",
+    "lint": "eslint ."
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "eslint": "^9",
+    "tsup": "^8",
+    "turbo": "^2",
+    "typescript": "^5",
+    "vitest": "^3"
+  },
+  "packageManager": "pnpm@9.15.0"
+}
