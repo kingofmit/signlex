@@ -28,7 +28,10 @@ pnpm test
 
 | Package | Description |
 |---------|-------------|
-| `@signlex/core` | Signature verification engine for AI-assisted legal output |
+| [`@signlex/core`](./packages/core) | Signature verification engine — types, record creation, structural validation |
+| [`@signlex/crypto`](./packages/crypto) | Cryptographic attestation — Ed25519 signatures, SHA-256 hashing, hash chains |
+| [`@signlex/log`](./packages/log) | Append-only audit log with query/filter and chain integrity verification |
+| [`@signlex/react`](./packages/react) | React hooks and components for sign-off workflows |
 
 ## Paper
 
