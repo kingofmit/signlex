@@ -1,4 +1,6 @@
-<h1 align="center">SignLex</h1>
+<p align="center">
+  <img src=".github/SignLex.png" alt="SignLex" />
+</p>
 
 <p align="center">
   <strong>Cryptographic proof that a human signed off on AI-generated legal output.</strong>
