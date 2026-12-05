@@ -2,7 +2,6 @@
  * Signature record creation — the core of the Signature Principle.
  */
 
-import { randomUUID } from "node:crypto";
 import type {
   SignatureRecord,
   SignOptions,
@@ -19,7 +18,7 @@ const DEFAULT_CONFIG: Required<SignLexConfig> = {
 
 /** Generate a cryptographically unique ID for a signature record. */
 function generateId(): string {
-  return `sig_${randomUUID()}`;
+  return `sig_${crypto.randomUUID()}`;
 }
 
 /** Resolve config with defaults. */

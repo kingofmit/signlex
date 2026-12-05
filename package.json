@@ -11,15 +11,21 @@
   },
   "homepage": "https://naturalisticjurisprudence.com/projects/signlex",
   "scripts": {
-    "build": "turbo build",
+    "build": "turbo build --filter='!@signlex/react-demo'",
     "dev": "turbo dev",
     "test": "vitest run",
+    "demo": "tsx demo.ts",
+    "demo:law-firm": "tsx examples/01-law-firm.ts",
+    "demo:court": "tsx examples/02-court-filing.ts",
+    "demo:contract": "tsx examples/03-contract-review.ts",
+    "demo:react": "pnpm --filter @signlex/react-demo dev",
     "lint": "eslint ."
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
     "eslint": "^9",
     "tsup": "^8",
+    "tsx": "^4.23.15",
     "turbo": "^2",
     "typescript": "^5",
     "vitest": "^3"
