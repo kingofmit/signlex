@@ -7,9 +7,9 @@
 </p>
 
 <p align="center">
+  <a href="https://www.npmjs.com/org/signlex"><img src="https://img.shields.io/npm/v/@signlex/core?label=npm&color=teal" alt="npm" /></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License" /></a>
   <img src="https://img.shields.io/badge/typescript-strict-blue" alt="TypeScript" />
-  <img src="https://img.shields.io/badge/node-%3E%3D20-brightgreen" alt="Node >= 20" />
   <img src="https://img.shields.io/badge/tests-65%20passing-brightgreen" alt="Tests" />
 </p>
 
