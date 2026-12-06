@@ -226,7 +226,7 @@ function SignOffWorkflow() {
 
 ## The Signature Principle
 
-SignLex is the reference implementation of a philosophical framework published in *A Naturalistic Jurisprudence*, an 8-volume book series on AI, law, and human judgment by [Ahmed Allem](https://kingallem.com) and [Dr. Freedom Cheteni](https://orcid.org/0009-0006-3507-0094).
+SignLex is the reference implementation of a philosophical framework published in *A Naturalistic Jurisprudence*, an 8-volume book series on AI, law, and human judgment by [Ahmed Allem](https://kingallem.com) and [Freedom Cheteni, PhD](https://orcid.org/0009-0006-3507-0094).
 
 The central claim: **judgment requires a human who can answer for it.** A judge's order carries force because a specific person — identifiable, accountable, and jurisdictionally empowered — has adopted its reasoning. SignLex makes this enforceable in code.
 
