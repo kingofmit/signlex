@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: "SignLex: The Signature Principle as Open-Source Code"
+version: 0.1.0
+date-released: 2026-12-06
+doi: 10.5281/zenodo.24882717
+url: https://github.com/kingofmit/signlex
+repository-code: https://github.com/kingofmit/signlex
+license: MIT
+authors:
+  - family-names: Allem
+    given-names: Ahmed
+    orcid: https://orcid.org/0009-0003-4937-5858
+  - family-names: Cheteni
+    given-names: Freedom
+    orcid: https://orcid.org/0009-0006-3507-0094
+keywords:
+  - signature principle
+  - AI accountability
+  - cryptographic attestation
+  - legal technology
+  - TypeScript

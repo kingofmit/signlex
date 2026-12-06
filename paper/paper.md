@@ -13,6 +13,7 @@ affiliations:
   - name: Independent Researcher
     index: 2
 date: 03 December 2026
+doi: 10.5281/zenodo.24882717
 journal: Journal of Legal Engineering & Technology
 volume: 1
 keywords:
