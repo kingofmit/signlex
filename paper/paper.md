@@ -1,5 +1,5 @@
 ---
-title: 'SignLex: The Signature Principle as open-source code'
+title: 'SignLex: An Open-Source Verification Protocol for Human Sign-Off on AI-Assisted Legal Output'
 authors:
   - name: Ahmed Allem
     orcid: 0009-0003-4937-5858

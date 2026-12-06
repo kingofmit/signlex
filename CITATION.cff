@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
 type: software
-title: "SignLex: The Signature Principle as Open-Source Code"
+title: "SignLex: An Open-Source Verification Protocol for Human Sign-Off on AI-Assisted Legal Output"
 version: 0.1.0
 date-released: 2026-12-06
 doi: 10.5281/zenodo.24882717
