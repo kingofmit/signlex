@@ -6,12 +6,10 @@ authors:
     affiliation: 1
   - name: Freedom Cheteni
     orcid: 0009-0006-3507-0094
-    affiliation: 2
+    affiliation: 1
 affiliations:
-  - name: Independent Researcher
+  - name: Stanford University
     index: 1
-  - name: Independent Researcher
-    index: 2
 date: 03 December 2026
 doi: 10.5281/zenodo.24882717
 journal: Journal of Legal Engineering & Technology
