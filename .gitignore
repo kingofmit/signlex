@@ -4,3 +4,8 @@ dist/
 *.tsbuildinfo
 .DS_Store
 .env*
+CLAUDE.md
+CODEX_PROMPTS.md
+.claude/
+.playwright-mcp/
+*.zip
